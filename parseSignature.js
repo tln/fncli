@@ -185,3 +185,8 @@ function parseSignature(fn) {
 }
 
 
+
+// For fncli-build: it runs the single-function parser on generated JS text,
+// and marks HIDE on the groups it assembles itself.
+module.exports.parseFunction = parseSignature;
+module.exports.markHidden = markHidden;

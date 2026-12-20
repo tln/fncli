@@ -45,9 +45,10 @@ module.exports = function decodeArgs(optDesc, argv) {
       continue;
     }
     if (allowOptions && (m = arg.match(/^--([\w-]+)(?:=(.*))?/))) {
-      let [, optName, optVal] = m;
-      optName = kebabToCamelCase(optName);
-      let {name, hasArg} = optDesc.options[optName] || {};
+      let [, typed, optVal] = m;
+      const optName = kebabToCamelCase(typed);
+      const desc = optDesc.options[optName] || {};
+      let {name, hasArg} = desc;
       if (!name) {
         setError("Unknown option");
       } else if (hasArg) {
@@ -55,6 +56,7 @@ module.exports = function decodeArgs(optDesc, argv) {
         // both give "". Only a truly absent value (off the end) is an error.
         if (optVal === undefined) optVal = args[ix++]; // may access off end of array -- that's ok
         if (optVal === undefined) setError("Option missing value");
+        else optVal = convert(desc, optVal, '--' + typed, setError);
       } else {
         if (optVal !== undefined) setError("Didn't expect value for flag argument");
         optVal = true;
@@ -67,7 +69,8 @@ module.exports = function decodeArgs(optDesc, argv) {
       do {
         flag = arg[0];
         arg = arg.substring(1);
-        let {name, hasArg} = optDesc.options[flag] || {};
+        const desc = optDesc.options[flag] || {};
+        let {name, hasArg} = desc;
         let optVal = null;
         if (!name) {
           setError("Unknown option");
@@ -76,6 +79,7 @@ module.exports = function decodeArgs(optDesc, argv) {
           arg = '';
           if (!optVal) optVal = args[ix++];
           if (optVal === undefined) setError("Option missing value");
+          else optVal = convert(desc, optVal, '-' + flag, setError);
         } else {
           optVal = true;
         }
@@ -91,11 +95,12 @@ module.exports = function decodeArgs(optDesc, argv) {
       } else {
         ix = args.length;
       }
-      const restArgs = args.slice(start, ix);
+      const restArgs = args.slice(start, ix).map(a => convert(inRest, a, inRest.name, setError));
       result.apply = result.apply.concat(restArgs);
-      result.values[inRest] = result.values[inRest].concat(restArgs);
+      result.values[inRest.name] = result.values[inRest.name].concat(restArgs);
     } else {
-      let {name, rest} = pos.shift() || {};
+      const desc = pos.shift() || {};
+      let {name, rest} = desc;
       if (!name) setError("Too many arguments");
       if (optDesc.commands) {
         // switch to handling optDesc from command. Don't include the
@@ -116,13 +121,14 @@ module.exports = function decodeArgs(optDesc, argv) {
         }
         continue;
       }
+      const value = convert(desc, arg, name, setError);
       if (rest) {
-        inRest = name;
-        result.apply.push(arg);
-        result.values[inRest] = [arg];
+        inRest = desc;
+        result.apply.push(value);
+        result.values[name] = [value];
       } else {
-        result.apply.push(arg);
-        result.values[name] = arg;
+        result.apply.push(value);
+        result.values[name] = value;
       }
     }
   }
@@ -137,6 +143,26 @@ module.exports = function decodeArgs(optDesc, argv) {
     result.apply.splice(optDesc.optionParamIndex, 0, result.optionValues);
   }
   return result;
+}
+
+// Typed mode: convert a raw argv string by the parameter's type from the
+// signature (see docs/Typed.md). Untyped descriptors carry no `type`, so their
+// values pass through as strings, exactly as before.
+function convert(desc, raw, label, setError) {
+  if (!desc.type || typeof raw !== 'string') return raw;
+  let value = raw;
+  if (desc.type === 'number') {
+    // Number('') and Number('  ') are 0; an empty value is not a number.
+    value = raw.trim() === '' ? NaN : Number(raw);
+    if (Number.isNaN(value)) {
+      setError(`Invalid number for ${label}: "${raw}"`);
+      return raw;
+    }
+  }
+  if (desc.choices && !desc.choices.includes(value)) {
+    setError(`Invalid value for ${label}: "${raw}" (expected ${desc.choices.join('|')})`);
+  }
+  return value;
 }
 
 function kebabToCamelCase(str) {

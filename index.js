@@ -6,6 +6,7 @@ const parseSignature = require('./parseSignature');
 const decodeArgs = require('./decodeArgs');
 const usage = require('./usage');
 const completions = require('./completions');
+const {fromSignature, StaleSignatureError} = require('./signature');
 
 /**
  * fncli - function-based cli scaffold.
@@ -17,6 +18,12 @@ module.exports = function (commands, {argv=process.argv, ...config}={}) {
   try {
     return parseAndRun(argv, commands, config);
   } catch(e) {
+    if (e instanceof StaleSignatureError) {
+      // A build problem, not a bug: say what to do, no stack trace.
+      process.exitCode = 1;
+      console.error(e.message);
+      return;
+    }
     console.error(e);
   }
 }
@@ -33,7 +40,13 @@ function parseAndRun(argv, commands, config) {
   const cctx = { config: config.completions || {} };
   const runnable = buildRunnable(commands, config, cctx);
 
-  const opts = parseSignature(runnable);
+  // Typed mode: the descriptor comes from fncli-build's signature file, never
+  // from fn.toString() (see docs/Typed.md). The injected `completions` group
+  // has a prebuilt descriptor for the same reason.
+  const opts = config.signature
+    ? fromSignature(commands, config.signature,
+        config.completions === false ? null : {completions: completions.descriptor()})
+    : parseSignature(runnable);
   opts.arg0 = arg0;
   if (config.help) {
     addHelpOption(opts);

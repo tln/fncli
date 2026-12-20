@@ -169,12 +169,13 @@ function inlineOptionText(options, fmt) {
     .filter(([key, opt]) => key === opt.name && !opt.builtin)
     .map(([, opt]) => opt);
 
-  for (let {name, alias, hasArg} of optKeys) {
+  for (let opt of optKeys) {
+    const {name, alias, hasArg} = opt;
     s += ' ';
     if (alias) {
-      s += `[${fmt(alias, hasArg)}|${fmt(name, hasArg)}]`;
+      s += `[${fmt(alias, hasArg, opt)}|${fmt(name, hasArg, opt)}]`;
     } else {
-      s += `[${fmt(name, hasArg)}]`;
+      s += `[${fmt(name, hasArg, opt)}]`;
     }
   }
   return s;
@@ -190,18 +191,37 @@ function formatOptionsInline(options, ctx) {
   return inlineOptionText(options, formatOptionFlag);
 }
 
-function optionFlag(name, hasArg) {
+// Typed mode only: fncli-build records each default's source text. A `false`
+// flag default is the obvious one, so it isn't shown.
+function appendDefault(synopsis, dflt) {
+  if (dflt == null || dflt === 'false') return synopsis;
+  return appendNote(synopsis, `(default: ${dflt})`);
+}
+
+function appendNote(synopsis, note) {
+  return synopsis ? synopsis + ' ' + note : note;
+}
+
+// Typed mode (docs/Typed.md) knows what a value must be: show the choices
+// (`<dev|prod>`) or the type (`<number>`) instead of the generic placeholder.
+function valuePlaceholder(opt) {
+  if (opt && opt.choices) return `<${opt.choices.join('|')}>`;
+  if (opt && opt.type === 'number') return '<number>';
+  return VALUE_PLACEHOLDER;
+}
+
+function optionFlag(name, hasArg, opt) {
   name = camelToKebabCase(name);
   const long = name.length > 1;
   const prefix = long ? '--' : '-';
   if (!hasArg) return `${prefix}${name}`;
   // `=` separates a long option from its value (`--opt=x`); short options take
   // the value as a following token (`-o x`), matching how the parser reads them.
-  return `${prefix}${name}${long ? '=' : ' '}${VALUE_PLACEHOLDER}`;
+  return `${prefix}${name}${long ? '=' : ' '}${valuePlaceholder(opt)}`;
 }
 
-function formatOptionFlag(name, hasArg) {
-  return theme.option(optionFlag(name, hasArg));
+function formatOptionFlag(name, hasArg, opt) {
+  return theme.option(optionFlag(name, hasArg, opt));
 }
 
 // Cut a line to `limit` columns, backing up to a word boundary when one
@@ -306,7 +326,10 @@ function snipSynopsisLines(synopsis, ctx, startCol = 0) {
 function formatDetailRows(positional, options, indent, {ctx = {snipped: false, full: false, width: DEFAULT_WINDOW_WIDTH}, includeAll = false, helpRow = false} = {}) {
   const rows = [];
 
-  for (let {name, rest, required, synopsis} of positional) {
+  for (let {name, rest, required, synopsis, choices, default: dflt} of positional) {
+    // Typed mode: a literal-union argument lists its choices.
+    if (choices) synopsis = appendNote(synopsis, `(${choices.join('|')})`);
+    synopsis = appendDefault(synopsis, dflt);
     if (!synopsis) continue;
     let label = camelToKebabCase(name);
     if (rest) label += '...';
@@ -314,7 +337,9 @@ function formatDetailRows(positional, options, indent, {ctx = {snipped: false, f
     rows.push({label, colored: theme.argument(label), synopsis});
   }
 
-  for (let [key, {name, alias, hasArg, synopsis, builtin}] of Object.entries(options)) {
+  for (let [key, opt] of Object.entries(options)) {
+    const {name, alias, hasArg, builtin} = opt;
+    const synopsis = appendDefault(opt.synopsis, opt.default);
     // Skip alias entries (rendered with their canonical name) and fncli's own
     // injected flags — help (advertised only via helpRow, when something was
     // snipped) and version (advertised by the `version:` section); options
@@ -323,11 +348,11 @@ function formatDetailRows(positional, options, indent, {ctx = {snipped: false, f
     if (!synopsis && !includeAll) continue;
     let label, colored;
     if (alias) {
-      label = `${optionFlag(alias, hasArg)}, ${optionFlag(name, hasArg)}`;
-      colored = `${formatOptionFlag(alias, hasArg)}, ${formatOptionFlag(name, hasArg)}`;
+      label = `${optionFlag(alias, hasArg, opt)}, ${optionFlag(name, hasArg, opt)}`;
+      colored = `${formatOptionFlag(alias, hasArg, opt)}, ${formatOptionFlag(name, hasArg, opt)}`;
     } else {
-      label = optionFlag(name, hasArg);
-      colored = formatOptionFlag(name, hasArg);
+      label = optionFlag(name, hasArg, opt);
+      colored = formatOptionFlag(name, hasArg, opt);
     }
     rows.push({label, colored, synopsis});
   }

@@ -300,7 +300,9 @@ async function reply(state, config) {
 function handlerFor(param, config) {
   const map = (config && config.handlers) || {};
   if (param.alias != null && map[param.alias] !== undefined) return map[param.alias];
-  return map[param.name];
+  if (map[param.name] !== undefined) return map[param.name];
+  // Typed mode: a literal-union parameter completes its choices.
+  if (param.choices) return param.choices.map(String);
 }
 
 // Lower a handler result to a Reply: prefix candidate values with the attached
@@ -393,3 +395,21 @@ module.exports.commands = commands;
 module.exports.REQUEST = REQUEST;
 module.exports.decode = decode;
 module.exports.reply = reply;
+
+// What parseSignature makes of commands() — prebuilt for typed mode, which
+// never reads fn.toString() (a bundler may have minified this file too). A
+// test keeps it equal to the parsed form.
+const arg = (name, extra) => Object.assign({ name, required: false, rest: false, synopsis: null }, extra);
+const fn = (positional, extra) => ({ optDesc: Object.assign({ synopsis: null, optionParamIndex: null, options: {}, positional }, extra) });
+module.exports.descriptor = () => ({
+  synopsis: null,
+  optionParamIndex: null,
+  options: {},
+  positional: [{ name: 'command', required: true }],
+  commands: {
+    install: Object.assign({ name: 'install' }, fn([arg('shell')])),
+    script: Object.assign({ name: 'script' }, fn([arg('shell')])),
+    v1: Object.assign({ name: 'v1' }, fn([arg('stamp'), arg('word', { rest: true })], { hidden: true })),
+  },
+  hidden: true,
+});
