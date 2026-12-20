@@ -95,6 +95,12 @@
                 "warn",
                 "error"
               ]
+            },
+            "since": {
+              "name": "since",
+              "hasArg": true,
+              "synopsis": null,
+              "type": "string"
             }
           },
           "positional": [

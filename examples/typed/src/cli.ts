@@ -1,4 +1,4 @@
-import fncli from "fncli";
+import fncli from "@fncli/run";
 import signature from "./cli.fncli.json";
 
 type Env = "dev" | "staging" | "prod";
@@ -33,7 +33,12 @@ fncli(
       {
         lines = 5, // How many lines to show
         level, // Only show this level and above
-      }: { lines?: number; level?: Level }
+        since,
+      }: {
+        lines?: number;
+        level?: Level;
+        since?: string; // Only lines after this time (DOES NOT WORK: comment inside a type literal is dropped)
+      }
     ) {
       const levels: Level[] = ["info", "warn", "error"];
       const min = levels.indexOf(level ?? "info");
