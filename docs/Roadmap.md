@@ -2,6 +2,8 @@
 
 Post-0.9.0 ideas
 
+- **Typed mode** (branch `typed`): planned work and status in [Typed.md](Typed.md#planned--todo); map of all docs in [README.md](README.md)
+
 - SKILL.md
 - **Completions** using synopsis eg {env /* dev | prod */}
 - **Colorized output in docs** — show the actual ANSI-colored help in README /

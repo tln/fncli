@@ -1,6 +1,33 @@
 # Typed mode
 
-Status: **working** (branch `typed`). This doc tracks plan → reality; keep it current.
+Status: **working** (branch `typed`, unpushed). Planned work at the top, reality below. Map of all docs: [docs/README.md](README.md).
+
+## Planned / todo
+
+- **Before merge**
+  - `exports` map for `@fncli/run` (today `fncli` deep-requires `core`, `signature`, …) → [Packages](Packages.md#todo)
+  - claim the `@fncli` npm org (Tony: `npm login`, npmjs.com/org/create)
+  - `.DS_Store` → `.gitignore`
+- **After merge**
+  - relink local tools (4 links: [Packages § Linked tools](Packages.md#linked-tools))
+  - `fncli/build`: acorn engine, plain JS → `.fncli.json` → `@fncli/run`; `fncli-build` sends `.js` to it
+    - optional: literal default → type (`port = 8080` → number)
+  - `fncli-build --bundle -o bin/mycli`: one file, shebang, esbuild; names `usage:` from `-o`
+    - later: Node SEA → native binary
+  - content mapper spike: stale = compile-time error → [ContentMapper](ContentMapper.md)
+  - engine caveats map (big) → [Engines](Engines.md)
+  - `--watch` / prebuild recipe
+- **Rough edges** (detail in [§ Rough edges](#rough-edges--later))
+  - comments inside type literal dropped
+  - `--no-x` for boolean options defaulting to `true`
+  - integer-only numbers; `Number("0x10")`
+  - scan the whole tsconfig; >1 fncli call per file
+  - JSDoc as synopsis
+- **Release:** `fncli` 0.10 + `@fncli/run`/`@fncli/ts` 0.10.0 lockstep → [Roadmap](Roadmap.md)
+
+---
+
+# Reality
 
 ## Goals
 
@@ -32,14 +59,8 @@ fncli({ deploy(env: "dev" | "prod", { port = 8080 }: { port?: number }) {} }, { 
 
 ## Packages
 
-| package | what | dependencies |
-|---|---|---|
-| `@fncli/run` (`packages/run`) | runner: decodeArgs, usage, completions, `signature.js`, `core.js`; entry = typed runtime | picocolors, shell-complete |
-| `fncli` (`packages/fncli`) | 0.9.x API: `parseSignature` + `@fncli/run`'s runner | `@fncli/run`, acorn |
-| `@fncli/ts` (`packages/ts`) | `fncli-build` (`build.js`) | typescript ^7.1, fncli (for `parseSignature`) |
-
-- Repo root: private npm-workspaces root. `main`/`types` point at `packages/fncli`, so links to the repo root still load plain fncli.
-- Versions: lockstep intended. `fncli` stays 0.9.4 until the next release; `@fncli/run` and `@fncli/ts` start at 0.10.0-pre.0.
+- `@fncli/run`: runtime, no parser. `fncli`: plain, acorn. `@fncli/ts`: build, tsc.
+- Layout, dependencies, versions, linked tools: [Packages.md](Packages.md).
 
 ## When things happen
 
