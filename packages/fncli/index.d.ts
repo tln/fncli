@@ -13,19 +13,8 @@ declare module 'fncli' {
         | CompletionReply                               // static
         | ((toComplete: string, state: any) => CompletionReply | Promise<CompletionReply>);
 
-    // Typed mode: the <source>.fncli.json that `fncli-build` writes. See
-    // docs/Typed.md. Typed loosely so a JSON import is accepted as-is.
-    interface Signature {
-        fncli: number;                                  // format version
-        source: string;
-        root: object;
-    }
-
     function fncli(commands: any, config?: {
         argv?: string[];
-        // Run from this signature instead of parsing the function source;
-        // values are converted and validated by their declared types.
-        signature?: Signature;
         help?: boolean;
         // Adds --version and a `version:` section to full help.
         // Explicit: pass it, eg { version } from your package.json.

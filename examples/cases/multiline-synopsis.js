@@ -6,7 +6,7 @@
 //   arg 'id':         "Thread id or message id"
 //
 // Run: node examples/cases/multiline-synopsis.js
-const parseSignature = require('../../parseSignature.js');
+const parseSignature = require('fncli/parseSignature');
 
 const r = parseSignature(function analyze(
   // Print the most recent analysis for a thread (id may be a thread

@@ -4,3 +4,4 @@ tmp/
 .vscode
 examples/ts/dist
 examples/prettier/gen
+packages/fncli/README.md

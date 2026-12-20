@@ -8,7 +8,7 @@
 // Run:
 //   node examples/cases/short-option-equals.js          # help shows `-f <value>`
 //   node examples/cases/short-option-equals.js -f gmail # value = "gmail"
-require('../../index.js')(function message(
+require('fncli')(function message(
   {f: format = 'parsed'} // parsed (default) | gmail (raw) | text (trimmed body)
 ) {
   console.log('format =', JSON.stringify(format));

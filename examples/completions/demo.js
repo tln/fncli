@@ -12,7 +12,7 @@
 // Install for a session (the stub calls back into `demo completions v1 --`):
 //   eval "$(demo completions script zsh)"
 
-const fncli = require('../..');
+const fncli = require('fncli');
 
 fncli(
   {

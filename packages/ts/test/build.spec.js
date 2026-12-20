@@ -1,8 +1,8 @@
 const assert = require('assert');
 const path = require('path');
 const {build, BuildError} = require('../build');
-const {fromSignature} = require('../signature');
-const decodeArgs = require('../decodeArgs');
+const {fromSignature} = require('@fncli/run/signature');
+const decodeArgs = require('@fncli/run/decodeArgs');
 
 // fncli-build over test/fixtures/typed (TS 7.1 compiler API). `check` mode:
 // nothing is written.
@@ -62,6 +62,9 @@ describe('fncli-build', function () {
     fails('bad.ts', /^bad\.ts:2:21: parameter 'when' has unsupported type 'Date'/);
     fails('badopt.ts', /^badopt\.ts:2:23: option 'tags' has unsupported type 'string\[\] \| undefined'/);
     fails('boolpos.ts', /parameter 'force': boolean positionals are not supported/);
+  });
+  it('rejects a fncli(...) imported from plain "fncli"', function () {
+    fails('plain.ts', /^plain\.ts:2:1: this fncli\(\.\.\.\) is imported from "fncli".*import fncli from "@fncli\/run"/);
   });
   it('skips files without a fncli call', function () {
     assert.deepStrictEqual(run('none.ts'), []);

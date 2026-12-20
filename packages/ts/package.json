@@ -1,0 +1,32 @@
+{
+  "name": "@fncli/ts",
+  "version": "0.10.0-pre.0",
+  "description": "fncli-build: typed-mode signatures for @fncli/run, from TypeScript types (install as a devDependency)",
+  "bin": {
+    "fncli-build": "bin/fncli-build.js"
+  },
+  "main": "build.js",
+  "files": [
+    "build.js",
+    "bin"
+  ],
+  "scripts": {
+    "test": "mocha -R spec test/*.js",
+    "test:watch": "npm test -- --watch"
+  },
+  "keywords": [],
+  "author": "tony@lownds.com",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "tln/fncli",
+    "directory": "packages/ts"
+  },
+  "dependencies": {
+    "fncli": "0.9.4",
+    "typescript": "^7.1.2"
+  },
+  "devDependencies": {
+    "@fncli/run": "0.10.0-pre.0"
+  }
+}

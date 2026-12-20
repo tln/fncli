@@ -5,19 +5,26 @@
 // Reads TypeScript sources with the TS 7.1 compiler API, finds each
 // `fncli(...)` call, and writes `<source>.fncli.json` beside the source: the
 // same descriptor parseSignature builds at runtime, plus each parameter's type.
-// `fncli(main, {signature})` then runs from that file and never reads
-// fn.toString().
+// `fncli(main, {signature})` from @fncli/run then runs from that file and
+// never reads fn.toString().
 //
 // Comments and option shapes are read by parseSignature itself, run here at
 // build time on the TS parameter text with the types blanked out — so typed
 // and untyped mode attribute comments identically. The checker supplies the
 // types; anything argv can't produce fails the build, naming the parameter.
 //
-// typescript is NOT a runtime dependency: it's loaded only here, on demand.
+// This package is a devDependency: typescript and fncli (for parseSignature)
+// are needed at build time only. typescript is loaded on demand.
 
 const fs = require('fs');
 const path = require('path');
-const parseSignature = require('./parseSignature');
+const parseSignature = require('fncli/parseSignature');
+
+// Module specifiers fncli-build recognizes on the callee's import. Typed calls
+// must come from the parser-free runtime; plain fncli parses at runtime and
+// ignores signatures, so building for it is an error.
+const RUNTIME = '@fncli/run';
+const PLAIN = 'fncli';
 
 const FORMAT = 1;
 
@@ -27,7 +34,7 @@ function loadTs() {
   try {
     return { sync: require('typescript/sync'), ast: require('typescript/ast') };
   } catch (e) {
-    throw new BuildError('fncli-build needs typescript >= 7.1 (npm i -D typescript): ' + e.message);
+    throw new BuildError('fncli-build needs typescript >= 7.1 (a dependency of @fncli/ts; reinstall it): ' + e.message);
   }
 }
 
@@ -65,7 +72,14 @@ function build(files, { cwd = process.cwd(), check = false } = {}) {
     const text = sf.text;
     const calls = [];
     (function visit(n) {
-      if (n.kind === K.CallExpression && isFncliCallee(n.expression)) calls.push(n);
+      if (n.kind === K.CallExpression) {
+        const from = fncliImport(n.expression);
+        if (from === PLAIN) {
+          fail(n, `this fncli(...) is imported from "${PLAIN}", which parses functions at runtime; ` +
+            `typed mode needs: import fncli from "${RUNTIME}"`);
+        }
+        if (from === RUNTIME) calls.push(n);
+      }
       n.forEachChild(visit);
     })(sf);
     if (!calls.length) return null;
@@ -77,22 +91,24 @@ function build(files, { cwd = process.cwd(), check = false } = {}) {
     const out = file.replace(/\.[cm]?tsx?$/, '') + '.fncli.json';
     return { source: file, out, signature, json: JSON.stringify(signature, null, 2) + '\n' };
 
-    // Is `expr` the default/namespace import of the 'fncli' module?
-    function isFncliCallee(expr) {
-      if (expr.kind !== K.Identifier) return false;
+    // If `expr` is the default/namespace import of RUNTIME or PLAIN, which one.
+    function fncliImport(expr) {
+      if (expr.kind !== K.Identifier) return null;
       const sym = checker.getSymbolAtLocation(expr);
-      if (!sym) return false;
-      return sym.declarations.some(h => {
+      if (!sym) return null;
+      for (const h of sym.declarations) {
         for (let d = h.resolve(); d; d = d.parent) {
-          if (d.kind === K.ImportDeclaration) return d.moduleSpecifier.text === 'fncli';
-          if (d.kind === K.ImportEqualsDeclaration) {
+          let spec = null;
+          if (d.kind === K.ImportDeclaration) spec = d.moduleSpecifier.text;
+          else if (d.kind === K.ImportEqualsDeclaration) {
             const ref = d.moduleReference;
-            return !!(ref.expression && ref.expression.text === 'fncli');
-          }
-          if (d.kind === K.SourceFile) return false;
+            spec = ref.expression ? ref.expression.text : null;
+          } else if (d.kind !== K.SourceFile) continue;
+          if (spec === RUNTIME || spec === PLAIN) return spec;
+          break;
         }
-        return false;
-      });
+      }
+      return null;
     }
 
     // Command value -> descriptor (function, or group of commands).

@@ -1,4 +1,4 @@
-const fncli = require('../../index.js');
+const fncli = require('fncli');
 process.argv[1] = 'script'; // program name shown in usage (kept out of the embed)
 
 // 1. write function

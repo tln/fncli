@@ -1,4 +1,4 @@
-import fncli from "fncli";
+import fncli from "@fncli/run";
 
 type Env = "dev" | "staging" | "prod";
 interface Opts { level?: "low" | "high"; v?: boolean }

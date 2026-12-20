@@ -9,7 +9,7 @@
 //
 // Run: node examples/cases/two-options-objects.js
 //   Both cases now throw "only one options object allowed".
-const parseSignature = require('../../parseSignature.js');
+const parseSignature = require('fncli/parseSignature');
 
 function show(label, fn) {
   try {

@@ -1,5 +1,5 @@
-const fncli = require('../..');
-const {version} = require('../../package.json');
+const fncli = require('fncli');
+const {version} = require('fncli/package.json');
 
 // Manage widgets.
 function build(

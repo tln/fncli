@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 // fncli-build: write <source>.fncli.json signatures for typed mode.
-// Built with fncli itself (untyped mode — this file is plain JS).
-const fncli = require('..');
+// Built with plain fncli itself (untyped mode — this file is plain JS).
+const fncli = require('fncli');
 const { build, BuildError } = require('../build');
 
 fncli(function fncliBuild( // Write typed-mode signatures (<source>.fncli.json) for fncli(...) calls
@@ -10,7 +10,7 @@ fncli(function fncliBuild( // Write typed-mode signatures (<source>.fncli.json) 
     check = false, // Don't write; exit 1 if any signature is missing or out of date (for CI)
     q: quiet = false, // Only print errors
   },
-  ...sources // TypeScript files that call fncli(...)
+  ...sources // TypeScript files that call fncli(...) from @fncli/run
 ) {
   if (!sources.length) throw 'error: pass the .ts files that call fncli(...)';
   let results;

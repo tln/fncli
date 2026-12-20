@@ -1,0 +1,30 @@
+{
+  "name": "@fncli/run",
+  "version": "0.10.0-pre.0",
+  "description": "fncli runtime for typed mode: runs from fncli-build signatures, never parses functions",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "*.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "mocha -R spec test/*.js",
+    "test:watch": "npm test -- --watch"
+  },
+  "keywords": [],
+  "author": "tony@lownds.com",
+  "license": "MIT",
+  "engines": {
+    "node": ">= 6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "tln/fncli",
+    "directory": "packages/run"
+  },
+  "dependencies": {
+    "picocolors": "^1.1.1",
+    "shell-complete": "^0.2.0"
+  }
+}

@@ -1,6 +1,5 @@
 const assert = require('assert');
 const decodeArgs = require('../decodeArgs');
-const parseSignature = require('../parseSignature');
 const completions = require('../completions');
 const usage = require('../usage');
 const {fromSignature, StaleSignatureError} = require('../signature');
@@ -70,12 +69,6 @@ describe('typed mode: decodeArgs conversion', function () {
     assert.deepStrictEqual(r.apply, ['x', {}, 1, 2, 3]);
     assert.strictEqual(decode(['x', '1', 'two']).error, 'Invalid number for counts: "two"');
   });
-  it('untyped descriptors pass strings through', function () {
-    const d = parseSignature((a, {port}) => {});
-    const r = decodeArgs(d, ['--port=abc', '1']);
-    assert.strictEqual(r.error, undefined);
-    assert.deepStrictEqual(r.apply, ['1', {port: 'abc'}]);
-  });
 });
 
 describe('typed mode: fromSignature', function () {
@@ -87,9 +80,6 @@ describe('typed mode: fromSignature', function () {
     const d = fromSignature(function (a, b) {}, sig(deployDesc()), {completions: completions.descriptor()});
     assert.deepStrictEqual(Object.keys(d.commands), ['', 'completions']);
     assert.strictEqual(d.commands[''].optDesc.synopsis, 'Deploy it');
-  });
-  it('the prebuilt completions descriptor matches what parseSignature reads', function () {
-    assert.deepStrictEqual(completions.descriptor(), parseSignature(completions.commands({})));
   });
 
   const stale = (commands, signature, re) =>

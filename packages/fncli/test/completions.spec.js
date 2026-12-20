@@ -1,7 +1,7 @@
 const assert = require('assert');
 const fncli = require('../index');
 const parseSignature = require('../parseSignature');
-const completions = require('../completions');
+const completions = require('@fncli/run/completions');
 const { decode, reply } = completions;
 
 // Built-in shell completion (completions.js), on by default under the

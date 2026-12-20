@@ -1,9 +1,0 @@
-examples
-test
-tools
-.vscode
-.claude
-bad_output.txt
-package-lock.json
-docs
-.mocharc.json

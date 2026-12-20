@@ -2,7 +2,7 @@
 
 fncli builds its help text from comments written **inside** a function's
 parameter list, attaching each comment to a parameter by source position (see
-[`../../parseSignature.js`](../../parseSignature.js)). Prettier reflows
+[`packages/fncli/parseSignature.js`](../../packages/fncli/parseSignature.js)). Prettier reflows
 signatures and can move those comments, which silently changes the generated
 help text.
 

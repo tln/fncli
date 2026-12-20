@@ -6,7 +6,10 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "paths": { "fncli": ["../../../index.d.ts"] }
+    "paths": {
+      "@fncli/run": ["../../../../run/index.d.ts"],
+      "fncli": ["../../../../fncli/index.d.ts"]
+    }
   },
   "include": ["*.ts"]
 }

@@ -29,24 +29,14 @@ const {spawnSync} = require('child_process');
 
 const HERE = __dirname; // examples/prettier
 const EXAMPLES = path.resolve(HERE, '..'); // examples
-const ROOT = path.resolve(EXAMPLES, '..'); // project root (holds index.js)
+const ROOT = path.resolve(EXAMPLES, '..'); // repo root
 const GEN = path.join(HERE, 'gen');
 
-// Make `require('fncli')` resolve from the generated files. Files in gen/
-// resolve modules upward, finding examples/node_modules/fncli.
-function ensureFncliLink() {
-  const nm = path.join(EXAMPLES, 'node_modules');
-  fs.mkdirSync(nm, {recursive: true});
-  const link = path.join(nm, 'fncli');
-  try {
-    fs.lstatSync(link);
-  } catch {
-    fs.symlinkSync(ROOT, link, 'dir');
-  }
-}
+// `require('fncli')` in the generated files resolves upward to the workspace
+// root's node_modules/fncli (packages/fncli, linked by `npm install`).
 
 function listDefaults() {
-  // examples/cases also holds standalone bug repros that require('../../index.js');
+  // examples/cases also holds standalone bug repros (run directly);
   // only the prettier-*.js cases call require('fncli') and belong to this harness.
   const dirs = [
     {dir: path.join(EXAMPLES, 'js'), match: (n) => n.endsWith('.js')},
@@ -100,7 +90,6 @@ function main() {
   const args = process.argv.slice(2);
   const inputs = args.length ? args.map((f) => path.resolve(f)) : listDefaults();
 
-  ensureFncliLink();
   fs.rmSync(GEN, {recursive: true, force: true});
   fs.mkdirSync(GEN, {recursive: true});
 
