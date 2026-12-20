@@ -4,6 +4,7 @@
 - [Formatting](Formatting.md): how help and usage text is rendered
 - [Modes](Modes.md): the three modes (JS runtime, TS runtime, TS typed) + planned JS build, setup and preamble for each
 - [Typed](Typed.md): typed mode. **Planned work at the top**, reality below.
+- [Runtime](Runtime.md): `@fncli/run` 1.x, its public API and semver rules
 - [Packages](Packages.md): `fncli` / `@fncli/run` / `@fncli/ts`, versions, linked local tools
 - [ContentMapper](ContentMapper.md): TS 7.1 content mapper for compile-time stale checks (idea)
 - [Engines](Engines.md): caveats per runtime and compiler (stub, big)
