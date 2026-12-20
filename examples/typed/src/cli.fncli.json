@@ -1,0 +1,148 @@
+{
+  "fncli": 1,
+  "source": "cli.ts",
+  "root": {
+    "synopsis": "shipit: deploy services and poke at them",
+    "optionParamIndex": null,
+    "options": {},
+    "positional": [
+      {
+        "name": "command",
+        "required": true
+      }
+    ],
+    "commands": {
+      "deploy": {
+        "name": "deploy",
+        "optDesc": {
+          "synopsis": "Deploy services to an environment",
+          "optionParamIndex": 1,
+          "options": {
+            "port": {
+              "name": "port",
+              "hasArg": true,
+              "synopsis": "Port the services listen on",
+              "type": "number",
+              "default": "8080"
+            },
+            "replicas": {
+              "name": "replicas",
+              "hasArg": true,
+              "synopsis": "Instances per service",
+              "type": "number",
+              "default": "1"
+            },
+            "tag": {
+              "name": "tag",
+              "hasArg": true,
+              "synopsis": "Image tag to deploy",
+              "type": "string",
+              "default": "\"latest\""
+            },
+            "n": {
+              "name": "n",
+              "hasArg": false,
+              "synopsis": "Print the plan, change nothing",
+              "alias": "dryRun",
+              "type": "boolean",
+              "default": "false"
+            }
+          },
+          "positional": [
+            {
+              "name": "env",
+              "required": true,
+              "rest": false,
+              "synopsis": "Target environment",
+              "type": "string",
+              "choices": [
+                "dev",
+                "staging",
+                "prod"
+              ]
+            },
+            {
+              "name": "services",
+              "required": false,
+              "rest": true,
+              "synopsis": "Services to deploy (default: all)",
+              "type": "string"
+            }
+          ],
+          "length": 2
+        }
+      },
+      "logs": {
+        "name": "logs",
+        "optDesc": {
+          "synopsis": "Show recent log lines for a service",
+          "optionParamIndex": 1,
+          "options": {
+            "lines": {
+              "name": "lines",
+              "hasArg": true,
+              "synopsis": "How many lines to show",
+              "type": "number",
+              "default": "5"
+            },
+            "level": {
+              "name": "level",
+              "hasArg": true,
+              "synopsis": "Only show this level and above",
+              "type": "string",
+              "choices": [
+                "info",
+                "warn",
+                "error"
+              ]
+            }
+          },
+          "positional": [
+            {
+              "name": "service",
+              "required": true,
+              "rest": false,
+              "synopsis": "Service name",
+              "type": "string"
+            }
+          ],
+          "length": 2
+        }
+      },
+      "db": {
+        "name": "db",
+        "optDesc": {
+          "synopsis": "Database chores",
+          "optionParamIndex": null,
+          "options": {},
+          "positional": [
+            {
+              "name": "command",
+              "required": true
+            }
+          ],
+          "commands": {
+            "migrate": {
+              "name": "migrate",
+              "optDesc": {
+                "synopsis": "Apply pending migrations",
+                "optionParamIndex": null,
+                "options": {},
+                "positional": [
+                  {
+                    "name": "steps",
+                    "required": false,
+                    "rest": false,
+                    "synopsis": "How many to apply (default: all)",
+                    "type": "number"
+                  }
+                ],
+                "length": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
