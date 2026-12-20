@@ -4,39 +4,52 @@ Status: **working** (branch `typed`). This doc tracks plan → reality; keep it 
 
 ## Goals
 
-1. **Build replaces runtime parsing.** In typed mode the runtime reads only build output. It never calls `fn.toString()`, so `removeComments`, minifiers and bundlers are safe.
+1. **Build replaces runtime parsing.** In typed mode the runtime reads only build output. It never calls `fn.toString()`, so `removeComments`, minifiers and bundlers are safe. Enforced by packaging: the typed runtime (`@fncli/run`) has no parser installed — no acorn, no typescript.
 2. **Exact values.** Every value fncli passes to a typed function has the declared type of its parameter. The build decides how to produce it, at compile time.
 3. **Unsupported types fail the build.** If argv can't produce a parameter's type, the build fails. There are no runtime surprises.
 4. **Stale output is detected.** If the build output doesn't match the compiled code, the run errors out. It never guesses.
-5. **Opt in, no regressions.** Without build output, fncli behaves exactly as in 0.9.x.
+5. **Opt in, no regressions.** Plain `fncli` behaves exactly as in 0.9.x; typed mode is a different package.
 
 ## Use it
 
 ```sh
-npm i -D typescript@^7.1          # fncli-build only; fncli's runtime never loads it
+npm i @fncli/run                  # runtime: picocolors + shell-complete, no parser
+npm i -D @fncli/ts                # fncli-build; brings typescript ^7.1 and fncli
 npx fncli-build src/cli.ts        # writes src/cli.fncli.json
 tsc                               # needs "resolveJsonModule": true
 ```
 
 ```ts
-import fncli from "fncli";
+import fncli from "@fncli/run";   // not "fncli": fncli-build rejects that
 import signature from "./cli.fncli.json";
 
 fncli({ deploy(env: "dev" | "prod", { port = 8080 }: { port?: number }) {} }, { signature });
 ```
 
+- `signature` is required: without it `@fncli/run` exits 1 with a message saying so.
 - CI: `fncli-build --check src/cli.ts` exits 1 if any signature is missing or out of date.
 - Full example: [examples/typed](../examples/typed) (`./run.sh --help`).
+
+## Packages
+
+| package | what | dependencies |
+|---|---|---|
+| `@fncli/run` (`packages/run`) | runner: decodeArgs, usage, completions, `signature.js`, `core.js`; entry = typed runtime | picocolors, shell-complete |
+| `fncli` (`packages/fncli`) | 0.9.x API: `parseSignature` + `@fncli/run`'s runner | `@fncli/run`, acorn |
+| `@fncli/ts` (`packages/ts`) | `fncli-build` (`build.js`) | typescript ^7.1, fncli (for `parseSignature`) |
+
+- Repo root: private npm-workspaces root. `main`/`types` point at `packages/fncli`, so links to the repo root still load plain fncli.
+- Versions: lockstep intended. `fncli` stays 0.9.4 until the next release; `@fncli/run` and `@fncli/ts` start at 0.10.0-pre.0.
 
 ## When things happen
 
 - **Build** (`fncli-build` → `build.js`, TS 7.1 `typescript/sync` API):
   - Open each given file in its TS project (`api.createSnapshot({openFiles})`).
-  - Find `fncli(...)` calls: callee is an `import` of `"fncli"` (default import or `import x = require`).
+  - Find `fncli(...)` calls: callee is an `import` of `"@fncli/run"` (default import or `import x = require`). A call imported from plain `"fncli"` is a build error: that runtime parses and would ignore the signature.
   - Walk the first argument: inline functions/methods/arrows, object groups, `synopsis: "..."`, identifiers and shorthand props (followed to their declaration, across files).
   - Per function: blank the TS types out of the parameter text, run `parseSignature` on it (so comments attach exactly as in untyped mode), then overlay types from the checker.
   - Write `<source>.fncli.json` beside the source.
-- **Runtime:** `fncli(main, {signature})` → `signature.js` `fromSignature()` builds the descriptor in place of `parseSignature`, after a stale check. decodeArgs converts and validates by type; usage and completions read the same types.
+- **Runtime:** `@fncli/run`'s `fncli(main, {signature})` → `signature.js` `fromSignature()` builds the descriptor, after a stale check. `core.js` then runs exactly as plain fncli does (plain fncli passes `parseSignature` as the describe step instead). decodeArgs converts and validates by type; usage and completions read the same types.
 
 ## Supported types (v1)
 
@@ -73,13 +86,15 @@ fncli({ deploy(env: "dev" | "prod", { port = 8080 }: { port?: number }) {} }, { 
 - **Finding the signature:** passed explicitly (`{signature}`), imported from the JSON. No magic lookup — works under bundlers, and tsc copies the JSON to `outDir`.
 - **Stale check:** see above — tree shape + arity at runtime; exact match via `--check`. Hashing source text was rejected: the runtime has no source to hash.
 - **Number options without a default** (`{port}: {port?: number}`): absent → `undefined`, which the type already allows. Present → number or usage error.
-- **Where typescript lives:** `devDependency` here, optional `peerDependency` for users. Only `build.js` requires it, lazily, with a clear error if missing.
+- **Where typescript lives:** a real dependency of `@fncli/ts`, which users install as a devDependency. Only `build.js` requires it, lazily.
+- **Typed mode is a package, not an option:** `@fncli/run` can't parse — acorn isn't in its dependency tree (test-pinned: `packages/run/test/isolation.spec.js` checks both `require.cache` after a run and the declared tree). Plain `fncli` refuses `{signature}` with a pointer to `@fncli/run` instead of silently parsing.
+- **Build checks the import:** typed call sites must import `@fncli/run`; `fncli-build` errors on a `fncli(...)` from plain `"fncli"`.
 - **Built-in `completions` group:** gets a prebuilt descriptor (`completions.descriptor()`), test-pinned to equal `parseSignature`'s reading — so typed mode reads no `toString()` at all, fncli's own included.
 - **Help:** typed placeholders (`--port=<number>`, `--env=<dev|prod>`), positional choices `(dev|prod)`, and `(default: …)` from the recorded default text (`false` flag defaults hidden). Untyped help is unchanged.
 
 ## Rough edges / later
 
-- Comments *inside* a type literal (`{ port?: number /* Port */ }`) are dropped — write them on the destructuring pattern, as in untyped mode.
+- Comments *inside* a type literal (`{ port?: number /* Port */ }`) are dropped — write them on the destructuring pattern, as in untyped mode. Shown on purpose by `since` in examples/typed (`--since` has no description).
 - A comment trailing a one-line options pattern attaches to its last option (same rule as untyped mode).
 - `Number()` accepts `0x10`, `1e3`, `Infinity`. Integers-only would need a branded type; not in v1.
 - `fncli-build` takes files explicitly; no "scan the whole tsconfig" mode yet.
@@ -94,3 +109,4 @@ fncli({ deploy(env: "dev" | "prod", { port = 8080 }: { port?: number }) {} }, { 
 - Reusing `parseSignature` at build time (on type-blanked text, defaults replaced by `0` of equal span so line structure is kept) gave identical comment attribution for free; types come from the checker, never from text.
 - decodeArgs: one `convert()` at the 4 value sites; descriptors without `type` pass through, so untyped behavior is byte-identical (all 172 pre-existing tests pass).
 - `fncli-build` is itself an fncli CLI (untyped).
+- Package split (npm workspaces): `index.js`'s runner moved verbatim to `@fncli/run/core.js`, with the descriptor step passed in. Plain fncli's `index.d.ts` is byte-identical to 0.9.4's again (`signature` removed). 198 pre-existing tests pass after path-only moves (two parser-dependent typed tests moved to `packages/fncli`); 7 new (isolation ×3, plain refuses `{signature}`, build rejects plain import, root resolves as fncli ×2).

@@ -146,7 +146,7 @@ Every function form is supported: named `function name(){}`, anonymous `function
 
 Put comments **inside** the function's parens. `Function.toString()` drops anything before the `function` keyword, so a leading `// doc` won't be seen.
 
-TypeScript: typed mode (experimental) converts and validates values by their declared types and survives `removeComments` and bundlers. See [docs/Typed.md](docs/Typed.md).
+TypeScript: typed mode (experimental, packages `@fncli/run` + `@fncli/ts`) converts and validates values by their declared types and survives `removeComments` and bundlers. See [docs/Typed.md](docs/Typed.md).
 
 ## License
 
