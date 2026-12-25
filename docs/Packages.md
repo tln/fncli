@@ -1,6 +1,6 @@
 # Packages
 
-The repo root is the `fncli` package, and also the npm-workspaces root for four more (branch `typed`).
+The repo root is the `fncli` package, and also the npm-workspaces root for four more (branch `next`).
 
 ## Layout
 

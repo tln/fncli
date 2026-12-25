@@ -1,6 +1,6 @@
 # Typed mode
 
-Status: **working** (branch `typed`, unpushed). Planned work at the top, reality below. Map of all docs: [docs/README.md](README.md).
+Status: **working** (branch `next`; 1.0.0-pre.0 published). Planned work at the top, reality below. Map of all docs: [docs/README.md](README.md).
 
 ## Planned / todo
 
