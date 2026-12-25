@@ -1,5 +1,5 @@
 import fncli from "@fncli/run";
-import signature from "./cli.fncli.json";
+import signature from "./cli.fncli.json" with { type: "json" };
 
 type Env = "dev" | "staging" | "prod";
 type Level = "info" | "warn" | "error";

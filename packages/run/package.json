@@ -1,6 +1,6 @@
 {
   "name": "@fncli/run",
-  "version": "0.10.0-pre.0",
+  "version": "1.0.0-pre.0",
   "description": "fncli runtime for typed mode: runs from fncli-build signatures, never parses functions",
   "main": "index.js",
   "types": "index.d.ts",

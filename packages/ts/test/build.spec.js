@@ -63,8 +63,9 @@ describe('fncli-build', function () {
     fails('badopt.ts', /^badopt\.ts:2:23: option 'tags' has unsupported type 'string\[\] \| undefined'/);
     fails('boolpos.ts', /parameter 'force': boolean positionals are not supported/);
   });
-  it('rejects a fncli(...) imported from plain "fncli"', function () {
+  it('rejects a fncli(...) imported from plain "fncli" or "@fncli/js"', function () {
     fails('plain.ts', /^plain\.ts:2:1: this fncli\(\.\.\.\) is imported from "fncli".*import fncli from "@fncli\/run"/);
+    fails('plainjs.ts', /^plainjs\.ts:2:1: this fncli\(\.\.\.\) is imported from "@fncli\/js".*import fncli from "@fncli\/run"/);
   });
   it('skips files without a fncli call', function () {
     assert.deepStrictEqual(run('none.ts'), []);

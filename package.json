@@ -1,13 +1,15 @@
 {
   "name": "fncli-workspace",
   "private": true,
-  "description": "fncli monorepo: fncli, @fncli/run, @fncli/ts",
-  "main": "packages/fncli/index.js",
+  "description": "fncli monorepo: fncli, @fncli/cli, @fncli/js, @fncli/ts, @fncli/run",
+  "main": "packages/js/index.js",
   "types": "packages/fncli/index.d.ts",
   "workspaces": [
     "packages/run",
-    "packages/fncli",
-    "packages/ts"
+    "packages/js",
+    "packages/ts",
+    "packages/cli",
+    "packages/fncli"
   ],
   "scripts": {
     "test": "npm run test --workspaces",

@@ -8,7 +8,8 @@
     "skipLibCheck": true,
     "paths": {
       "@fncli/run": ["../../../../run/index.d.ts"],
-      "fncli": ["../../../../fncli/index.d.ts"]
+      "fncli": ["../../../../fncli/index.d.ts"],
+      "@fncli/js": ["../../../../js/index.d.ts"]
     }
   },
   "include": ["*.ts"]

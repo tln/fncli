@@ -1,0 +1,27 @@
+{
+  "name": "@fncli/cli",
+  "version": "0.1.0-pre.0",
+  "description": "The fncli developer command: fncli build (typed-mode signatures)",
+  "bin": {
+    "fncli": "bin/fncli.js"
+  },
+  "files": [
+    "bin",
+    "run.js"
+  ],
+  "scripts": {
+    "test": "mocha -R spec test/*.js"
+  },
+  "keywords": [],
+  "author": "tony@lownds.com",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "tln/fncli",
+    "directory": "packages/cli"
+  },
+  "dependencies": {
+    "@fncli/js": "^1.0.0-pre.0",
+    "@fncli/ts": "^0.10.0-pre.0"
+  }
+}

@@ -5,3 +5,4 @@ tmp/
 examples/ts/dist
 examples/prettier/gen
 packages/fncli/README.md
+packages/js/README.md

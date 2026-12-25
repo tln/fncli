@@ -4,9 +4,11 @@ Status: **working** (branch `typed`, unpushed). Planned work at the top, reality
 
 ## Planned / todo
 
-- **Before merge**
-  - `exports` map for `@fncli/run` (today `fncli` deep-requires `core`, `signature`, …) → [Packages](Packages.md#todo)
-  - claim the `@fncli` npm org (Tony: `npm login`, npmjs.com/org/create)
+- **Before merge** (layout: [Packages](Packages.md))
+  - ~~package restructure: `@fncli/js`, `@fncli/cli`, `fncli` 1.x wrapper~~ (done 2026-12-25)
+  - ~~`fncli run` in `@fncli/cli` (builds just in time)~~ (done; `.ts` runs via Node's type stripping, so ESM — see [Packages](Packages.md#layout))
+  - `exports` maps: `@fncli/run`, plus `@fncli/js` (`./parseSignature`) → [Packages](Packages.md#todo)
+  - `needs` field in the signature → [Runtime](Runtime.md)
   - `.DS_Store` → `.gitignore`
 - **After merge**
   - relink local tools (4 links: [Packages § Linked tools](Packages.md#linked-tools))
@@ -18,12 +20,9 @@ Status: **working** (branch `typed`, unpushed). Planned work at the top, reality
   - engine caveats map (big) → [Engines](Engines.md)
   - `--watch` / prebuild recipe
 - **Rough edges** (detail in [§ Rough edges](#rough-edges--later))
-  - comments inside type literal dropped
-  - `--no-x` for boolean options defaulting to `true`
-  - integer-only numbers; `Number("0x10")`
-  - scan the whole tsconfig; >1 fncli call per file
+  - integer-only numbers; `Number("0x10")` — come back to this
   - JSDoc as synopsis
-- **Release:** `fncli` 0.10 + `@fncli/run`/`@fncli/ts` 0.10.0 lockstep → [Roadmap](Roadmap.md)
+- **Release:** prerelease on `next`; publish order run → js → ts → cli → fncli; `latest` stays on 0.9.x until tested → [Roadmap](Roadmap.md)
 
 ---
 
@@ -41,14 +40,15 @@ Status: **working** (branch `typed`, unpushed). Planned work at the top, reality
 
 ```sh
 npm i @fncli/run                  # runtime: picocolors + shell-complete, no parser
-npm i -D @fncli/ts                # fncli-build; brings typescript ^7.1 and fncli
+npm i -D @fncli/ts                # fncli-build; brings typescript ^7.1 and @fncli/js
 npx fncli-build src/cli.ts        # writes src/cli.fncli.json
-tsc                               # needs "resolveJsonModule": true
+tsc                               # ESM: "module": "nodenext", "resolveJsonModule": true
+npx fncli run src/cli.ts -- --help  # or skip tsc: builds the signature, node runs the .ts
 ```
 
 ```ts
 import fncli from "@fncli/run";   // not "fncli": fncli-build rejects that
-import signature from "./cli.fncli.json";
+import signature from "./cli.fncli.json" with { type: "json" };
 
 fncli({ deploy(env: "dev" | "prod", { port = 8080 }: { port?: number }) {} }, { signature });
 ```
@@ -115,12 +115,8 @@ fncli({ deploy(env: "dev" | "prod", { port = 8080 }: { port?: number }) {} }, { 
 
 ## Rough edges / later
 
-- Comments *inside* a type literal (`{ port?: number /* Port */ }`) are dropped — write them on the destructuring pattern, as in untyped mode. Shown on purpose by `since` in examples/typed (`--since` has no description).
 - A comment trailing a one-line options pattern attaches to its last option (same rule as untyped mode).
-- `Number()` accepts `0x10`, `1e3`, `Infinity`. Integers-only would need a branded type; not in v1.
-- `fncli-build` takes files explicitly; no "scan the whole tsconfig" mode yet.
-- One `fncli(...)` call per file.
-- Boolean option with default `true` can't be turned off (no `--no-x`).
+- `Number()` accepts `0x10`, `1e3`, `Infinity`. Integers-only would need a branded type. To revisit.
 - JSDoc above a function isn't used as its synopsis (inline `// ...` only, like untyped mode).
 
 ## Reality log

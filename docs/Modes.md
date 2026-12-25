@@ -58,18 +58,18 @@ npm i -D @fncli/ts
 preamble:
 ```ts
 import fncli from "@fncli/run";
-import signature from "./cli.fncli.json";
+import signature from "./cli.fncli.json" with { type: "json" };
 fncli(main, { signature });
 ```
 
-build:
+build, or run directly:
 ```sh
-fncli-build src/cli.ts
-tsc
+fncli-build src/cli.ts && tsc
+fncli run src/cli.ts -- <args>    # builds the signature, then node runs the .ts
 ```
 
 - values: converted by type (`number`, choices, rest); an unsupported type fails the build
-- caveats: needs `resolveJsonModule`; rerun `fncli-build` after changing the signature (`--check` in CI); engine caveats in [Engines.md](Engines.md)
+- caveats: ESM (`"type": "module"`, tsconfig `"module": "nodenext"`) and `resolveJsonModule`, so both tsc and Node's type stripping accept the JSON import; rerun `fncli-build` after changing the signature (`--check` in CI); engine caveats in [Engines.md](Engines.md)
 - example: [examples/typed](../examples/typed)
 
 ## 4. JS, build (planned)
@@ -79,7 +79,7 @@ Plain JS with a build step, so the runtime never parses.
 setup:
 ```sh
 npm i @fncli/run
-npm i -D fncli
+npm i -D @fncli/js
 ```
 
 preamble:

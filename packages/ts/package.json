@@ -8,6 +8,7 @@
   "main": "build.js",
   "files": [
     "build.js",
+    "command.js",
     "bin"
   ],
   "scripts": {
@@ -23,10 +24,10 @@
     "directory": "packages/ts"
   },
   "dependencies": {
-    "fncli": "0.9.4",
+    "@fncli/js": "^1.0.0-pre.0",
     "typescript": "^7.1.2"
   },
   "devDependencies": {
-    "@fncli/run": "0.10.0-pre.0"
+    "@fncli/run": "^1.0.0-pre.0"
   }
 }

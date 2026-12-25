@@ -13,18 +13,18 @@
 // and untyped mode attribute comments identically. The checker supplies the
 // types; anything argv can't produce fails the build, naming the parameter.
 //
-// This package is a devDependency: typescript and fncli (for parseSignature)
+// This package is a devDependency: typescript and @fncli/js (for parseSignature)
 // are needed at build time only. typescript is loaded on demand.
 
 const fs = require('fs');
 const path = require('path');
-const parseSignature = require('fncli/parseSignature');
+const parseSignature = require('@fncli/js/parseSignature');
 
 // Module specifiers fncli-build recognizes on the callee's import. Typed calls
 // must come from the parser-free runtime; plain fncli parses at runtime and
 // ignores signatures, so building for it is an error.
 const RUNTIME = '@fncli/run';
-const PLAIN = 'fncli';
+const PLAIN = ['fncli', '@fncli/js'];
 
 const FORMAT = 1;
 
@@ -41,6 +41,7 @@ function loadTs() {
 // Build signatures for `files` (TS sources). Returns one entry per source that
 // calls fncli: {source, out, signature, json, stale}. `check` compares against
 // the file on disk instead of writing it.
+// TODO: with no files, scan the whole tsconfig for fncli(...) calls.
 function build(files, { cwd = process.cwd(), check = false } = {}) {
   const ts = loadTs();
   const { API, TypeFlags } = ts.sync;
@@ -74,8 +75,8 @@ function build(files, { cwd = process.cwd(), check = false } = {}) {
     (function visit(n) {
       if (n.kind === K.CallExpression) {
         const from = fncliImport(n.expression);
-        if (from === PLAIN) {
-          fail(n, `this fncli(...) is imported from "${PLAIN}", which parses functions at runtime; ` +
+        if (PLAIN.includes(from)) {
+          fail(n, `this fncli(...) is imported from "${from}", which parses functions at runtime; ` +
             `typed mode needs: import fncli from "${RUNTIME}"`);
         }
         if (from === RUNTIME) calls.push(n);
@@ -104,7 +105,7 @@ function build(files, { cwd = process.cwd(), check = false } = {}) {
             const ref = d.moduleReference;
             spec = ref.expression ? ref.expression.text : null;
           } else if (d.kind !== K.SourceFile) continue;
-          if (spec === RUNTIME || spec === PLAIN) return spec;
+          if (spec === RUNTIME || PLAIN.includes(spec)) return spec;
           break;
         }
       }

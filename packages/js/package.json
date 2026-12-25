@@ -1,0 +1,31 @@
+{
+  "name": "@fncli/js",
+  "version": "1.0.0-pre.0",
+  "description": "fncli classic mode: parses the function signature at runtime (drop-in for fncli 0.9.x)",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "*.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "mocha -R spec test/*.js",
+    "test:watch": "npm test -- --watch",
+    "prepack": "cp ../../README.md README.md"
+  },
+  "keywords": [],
+  "author": "tony@lownds.com",
+  "license": "MIT",
+  "engines": {
+    "node": ">= 6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "tln/fncli",
+    "directory": "packages/js"
+  },
+  "dependencies": {
+    "@fncli/run": "^1.0.0-pre.0",
+    "acorn": "^8.10.0"
+  }
+}

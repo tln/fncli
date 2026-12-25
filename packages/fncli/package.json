@@ -1,31 +1,31 @@
 {
   "name": "fncli",
-  "version": "0.9.4",
-  "description": "cli framework using function signatures",
+  "version": "1.0.0-pre.0",
+  "description": "cli framework using function signatures; `npx fncli` is the developer command",
   "main": "index.js",
   "types": "index.d.ts",
+  "bin": {
+    "fncli": "bin/fncli.js"
+  },
   "files": [
     "*.js",
-    "index.d.ts"
+    "index.d.ts",
+    "bin"
   ],
   "scripts": {
     "test": "mocha -R spec test/*.js",
-    "test:watch": "npm test -- --watch",
     "prepack": "cp ../../README.md README.md"
   },
   "keywords": [],
   "author": "tony@lownds.com",
   "license": "MIT",
-  "engines": {
-    "node": ">= 6.0.0"
-  },
   "repository": {
     "type": "git",
     "url": "tln/fncli",
     "directory": "packages/fncli"
   },
   "dependencies": {
-    "@fncli/run": "0.10.0-pre.0",
-    "acorn": "^8.10.0"
+    "@fncli/cli": "^0.1.0-pre.0",
+    "@fncli/js": "^1.0.0-pre.0"
   }
 }
