@@ -1,6 +1,6 @@
 const assert = require('assert');
-const decodeArgs = require('@fncli/run/decodeArgs');
-const completions = require('@fncli/run/completions');
+const decodeArgs = require('../../run/decodeArgs');
+const completions = require('../../run/completions');
 const parseSignature = require('../parseSignature');
 const fncli = require('../index');
 

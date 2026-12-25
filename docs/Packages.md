@@ -12,9 +12,9 @@ The repo is an npm-workspaces root with five packages (branch `typed`).
   - classic mode: the 0.9.x API, unchanged (a drop-in for `fncli` 0.9.x)
   - deps: `@fncli/run`, acorn
   - refuses `{signature}`, with a pointer to `@fncli/run`
-- `packages/ts` → **`@fncli/ts`** `0.10.0-pre.0`
+- `packages/ts` → **`@fncli/ts`** `0.1.0-pre.0`
   - `build.js`, plus `command.js` (the build command, shared with `@fncli/cli`) and the `fncli-build` bin
-  - deps: typescript ^7.1, `@fncli/js` (for `parseSignature`, and its own command)
+  - deps: `@fncli/js` (for `parseSignature`, and its own command); peer: typescript ^7.1
   - users install it as a **devDependency**
 - `packages/cli` → **`@fncli/cli`** `0.1.0-pre.0`
   - the `fncli` command: `fncli build` (same as `fncli-build`), `fncli run <target> -- <args>`
@@ -70,19 +70,14 @@ Goal: `npx fncli` gives you the CLI.
 |---------------|---------------------------------------|-----------------------------------|----------------------|---------|
 | `@fncli/run`  | `dependencies` (typed CLIs)           | picocolors, shell-complete        | —                    | `1.0.0-pre.N` |
 | `@fncli/js`   | `dependencies` (classic CLIs)         | `@fncli/run`, acorn               | —                    | `1.0.0-pre.N` |
-| `@fncli/ts`   | `devDependencies`                     | `@fncli/js` (parseSignature), `@fncli/run`? | typescript? | `0.10.0-pre.0` for now |
-| `@fncli/cli`  | global / `npx`, or `devDependencies`  | `@fncli/js`                       | `@fncli/ts`?         | `0.1.0-pre.0` (placeholder) |
+| `@fncli/ts`   | `devDependencies`                     | `@fncli/js` (parseSignature)      | typescript           | `0.1.0-pre.0` |
+| `@fncli/cli`  | global / `npx`, or `devDependencies`  | `@fncli/js`, `@fncli/ts`          | —                    | `0.1.0-pre.0` |
 | `fncli` 1.x   | global / `npx`, or `devDependencies`  | `@fncli/cli`, `@fncli/js`         | —                    | `1.0.0-pre.N` |
 | `fncli` 0.9.x | `dependencies` (as today)             | acorn                             | —                    | frozen |
 
-The `?` marks are open:
-- `@fncli/ts` → `@fncli/run`: only needed if the build imports the runtime (for example, to check `RUNTIME`).
-- typescript as a peer of `@fncli/ts`: then the user's own tsc version is used, and global installs don't get a second copy.
-- `@fncli/ts` as a peer of `@fncli/cli`: then `npx fncli build` needs `@fncli/ts` in the project. This was an open question in the publish plan.
-
 ### Is typescript installed for us?
 
-If typescript is a peer of `@fncli/ts` (npm 7+):
+typescript is a peer of `@fncli/ts` (npm 7+):
 
 | install mode | is ts installed for us? |
 |---|---|
@@ -104,7 +99,9 @@ Decided:
 - `require('fncli')` in 1.x re-exports `@fncli/js`.
 - The typed package keeps the name `@fncli/ts`.
 - No lockstep: each package has its own semver, covering its own contract (like `@fncli/run`).
-- `@fncli/run` starts at `1.0.0-pre.N` on `next`. `@fncli/ts` stays at `0.10.0-pre.0` for now.
+- `@fncli/run` starts at `1.0.0-pre.N` on `next`. `@fncli/ts` and `@fncli/cli` start at `0.1.0-pre.N`.
+- typescript is a peer of `@fncli/ts`.
+- `exports` maps are very limited: `@fncli/run` has `.`, `./core`, `./package.json`; `@fncli/js` has `.`, `./parseSignature`, `./package.json`. In-repo tests reach other files by relative path.
 - `@fncli/js` is a drop-in for `fncli` 0.9.x and starts at `1.0.0-pre.N` (its contract is already stable).
 - No migration note for 0.9.x users.
 
@@ -115,7 +112,6 @@ Done in the restructure:
 
 ## Todo
 
-- `exports` map for `@fncli/run`. Today `fncli` and the tests deep-require `@fncli/run/core`, `/signature`, `/completions`, `/decodeArgs`.
 - Claim the `@fncli` npm org. The registry says "Scope not found", so it's probably free.
 - Relink the tools after merge: to the repo root (stable) or to `packages/js`.
 - Completion types are duplicated in two `index.d.ts` files. Dedupe once `fncli`'s no longer has to match 0.9.4 byte for byte.

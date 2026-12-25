@@ -7,8 +7,8 @@ Status: **working** (branch `typed`, unpushed). Planned work at the top, reality
 - **Before merge** (layout: [Packages](Packages.md))
   - ~~package restructure: `@fncli/js`, `@fncli/cli`, `fncli` 1.x wrapper~~ (done 2026-12-25)
   - ~~`fncli run` in `@fncli/cli` (builds just in time)~~ (done; `.ts` runs via Node's type stripping, so ESM — see [Packages](Packages.md#layout))
-  - `exports` maps: `@fncli/run`, plus `@fncli/js` (`./parseSignature`) → [Packages](Packages.md#todo)
-  - `needs` field in the signature → [Runtime](Runtime.md)
+  - ~~`exports` maps~~ (done, very limited → [Packages](Packages.md))
+  - `needs` field in the signature → [Runtime](Runtime.md) (not now)
   - `.DS_Store` → `.gitignore`
 - **After merge**
   - relink local tools (4 links: [Packages § Linked tools](Packages.md#linked-tools))
@@ -40,7 +40,7 @@ Status: **working** (branch `typed`, unpushed). Planned work at the top, reality
 
 ```sh
 npm i @fncli/run                  # runtime: picocolors + shell-complete, no parser
-npm i -D @fncli/ts                # fncli-build; brings typescript ^7.1 and @fncli/js
+npm i -D @fncli/ts                # fncli-build; brings @fncli/js; typescript ^7.1 is a peer
 npx fncli-build src/cli.ts        # writes src/cli.fncli.json
 tsc                               # ESM: "module": "nodenext", "resolveJsonModule": true
 npx fncli run src/cli.ts -- --help  # or skip tsc: builds the signature, node runs the .ts

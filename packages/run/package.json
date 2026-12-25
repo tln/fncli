@@ -4,6 +4,14 @@
   "description": "fncli runtime for typed mode: runs from fncli-build signatures, never parses functions",
   "main": "index.js",
   "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./core": "./core.js",
+    "./package.json": "./package.json"
+  },
   "files": [
     "*.js",
     "index.d.ts"

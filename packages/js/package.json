@@ -4,6 +4,14 @@
   "description": "fncli classic mode: parses the function signature at runtime (drop-in for fncli 0.9.x)",
   "main": "index.js",
   "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./parseSignature": "./parseSignature.js",
+    "./package.json": "./package.json"
+  },
   "files": [
     "*.js",
     "index.d.ts"

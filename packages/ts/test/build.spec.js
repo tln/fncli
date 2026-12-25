@@ -1,8 +1,8 @@
 const assert = require('assert');
 const path = require('path');
 const {build, BuildError} = require('../build');
-const {fromSignature} = require('@fncli/run/signature');
-const decodeArgs = require('@fncli/run/decodeArgs');
+const {fromSignature} = require('../../run/signature');
+const decodeArgs = require('../../run/decodeArgs');
 
 // fncli-build over test/fixtures/typed (TS 7.1 compiler API). `check` mode:
 // nothing is written.
