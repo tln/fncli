@@ -1,6 +1,6 @@
 # Packages
 
-The repo is an npm-workspaces root with five packages (branch `typed`).
+The repo root is the `fncli` package, and also the npm-workspaces root for four more (branch `typed`).
 
 ## Layout
 
@@ -22,7 +22,7 @@ The repo is an npm-workspaces root with five packages (branch `typed`).
     - `.ts` runs through Node's type stripping, so the CLI must be ESM-compatible (examples/typed is).
     - A possibility, if CommonJS TS users show up: run tsc's output instead (find the tsconfig, `tsc -p`, map `rootDir` → `outDir`).
   - deps: `@fncli/js`, `@fncli/ts`
-- `packages/fncli` → **`fncli`** `1.0.0-pre.0`
+- repo root → **`fncli`** `1.0.0-pre.0`
   - a thin wrapper: `require('fncli')` is `@fncli/js`; the `fncli` bin is `@fncli/cli`'s
   - deps: `@fncli/cli`, `@fncli/js`
 
@@ -38,14 +38,14 @@ The repo is an npm-workspaces root with five packages (branch `typed`).
 - No lockstep: each package has its own semver, covering its own contract.
 - Internal references are `^` ranges.
 - `fncli` 0.9.4 stays `latest` on npm until 1.x is tested.
+- Tag releases with `npm version` at the repo root: it bumps `fncli` and tags `vX.Y.Z`. Other packages bump with `npm version … -w packages/<name>`, untagged.
 
 ## Repo root
 
-- `"private": true`, name `fncli-workspace`
-- `main` points at `packages/js` and `types` at `packages/fncli` (which declares the `fncli` module), so anything linked to the repo root loads plain fncli
-  - a **permanent contract**; test-pinned in `root.spec.js`
-- `npm install` at the root is needed for `@fncli/run` to resolve
-- Don't run `npm link` at the root: it would register `fncli-workspace`, not `fncli`.
+- The root is the published `fncli` package: `files` limits the tarball to `index.js`, `index.d.ts`, `parseSignature.js` and `bin/` (plus README).
+- `npm publish` at the root publishes `fncli`. There's no `"private"` guard any more.
+- Its `exports` map (`.`, `./parseSignature`, `./package.json`) also lets files in the repo `require('fncli')` by name (self-reference), which the examples rely on.
+- `npm install` at the root is needed for the `@fncli/*` packages to resolve.
 
 ## Linked tools
 
@@ -95,7 +95,7 @@ As a regular dependency, every row would be "yes":
 A global or `npx` `@fncli/ts` resolves typescript from its own folder, never the project's. To use the project's build, `@fncli/cli` would look for the project's own `@fncli/ts` first, then fall back to its own (eslint and jest do this).
 
 Decided:
-- `@fncli/cli` is its own package. `fncli` 1.x is a thin wrapper that depends on it.
+- `@fncli/cli` is its own package. `fncli` 1.x (the repo root) is a thin wrapper that depends on it.
 - `require('fncli')` in 1.x re-exports `@fncli/js`.
 - The typed package keeps the name `@fncli/ts`.
 - No lockstep: each package has its own semver, covering its own contract (like `@fncli/run`).
@@ -106,7 +106,7 @@ Decided:
 - No migration note for 0.9.x users.
 
 Done in the restructure:
-- `packages/fncli` → `packages/js`; a new `packages/fncli` is the 1.x wrapper.
+- `packages/fncli` → `packages/js`; the repo root is the 1.x wrapper.
 - `@fncli/ts` gets `parseSignature` from `@fncli/js`, avoiding a `fncli` → `cli` → `ts` → `fncli` cycle.
 - `fncli-build` also rejects a `fncli(...)` imported from `@fncli/js`.
 

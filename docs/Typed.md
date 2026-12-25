@@ -5,7 +5,7 @@ Status: **working** (branch `typed`, unpushed). Planned work at the top, reality
 ## Planned / todo
 
 - **Before merge** (layout: [Packages](Packages.md))
-  - ~~package restructure: `@fncli/js`, `@fncli/cli`, `fncli` 1.x wrapper~~ (done 2026-12-25)
+  - ~~package restructure: `@fncli/js`, `@fncli/cli`, `fncli` 1.x wrapper at the repo root~~ (done 2026-12-25)
   - ~~`fncli run` in `@fncli/cli` (builds just in time)~~ (done; `.ts` runs via Node's type stripping, so ESM — see [Packages](Packages.md#layout))
   - ~~`exports` maps~~ (done, very limited → [Packages](Packages.md))
   - `needs` field in the signature → [Runtime](Runtime.md) (not now)

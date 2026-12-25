@@ -1,24 +1,46 @@
 {
-  "name": "fncli-workspace",
-  "private": true,
-  "description": "fncli monorepo: fncli, @fncli/cli, @fncli/js, @fncli/ts, @fncli/run",
-  "main": "packages/js/index.js",
-  "types": "packages/fncli/index.d.ts",
+  "name": "fncli",
+  "version": "1.0.0-pre.0",
+  "description": "cli framework using function signatures; `npx fncli` is the developer command",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./parseSignature": "./parseSignature.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "fncli": "bin/fncli.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "parseSignature.js",
+    "bin"
+  ],
   "workspaces": [
     "packages/run",
     "packages/js",
     "packages/ts",
-    "packages/cli",
-    "packages/fncli"
+    "packages/cli"
   ],
   "scripts": {
-    "test": "npm run test --workspaces",
+    "test": "npm run test --workspaces && mocha -R spec test/*.js",
     "docs:gen": "node tools/gen-readme.js",
     "docs": "npm run docs:gen && embedme README.md",
     "docs:check": "npm run docs:gen && embedme --verify README.md && git diff --exit-code examples/readme"
   },
-  "repository": "tln/fncli",
+  "keywords": [],
+  "author": "tony@lownds.com",
   "license": "MIT",
+  "repository": "tln/fncli",
+  "dependencies": {
+    "@fncli/cli": "^0.1.0-pre.0",
+    "@fncli/js": "^1.0.0-pre.0"
+  },
   "devDependencies": {
     "embedme": "^1.22.1",
     "mocha": "^7.1.0"
